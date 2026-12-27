@@ -83,7 +83,8 @@ def page(slug,ttl,desc,body):
 <title>{e(ttl)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:title" content="{e(ttl)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/img/share.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#000000"><link rel="icon" href="img/icon.png">
-<link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/playfair-display.woff2" as="font" type="font/woff2" crossorigin>
 <style>{CSS}</style><script type="application/ld+json">{json.dumps(ORG)}</script></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header><a class="logo" href="./"><img src="img/parabolic-logo.png" alt="Parabolic NY" width="{LW}" height="{LH}"></a>
