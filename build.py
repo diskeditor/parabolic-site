@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Builds the Parabolic site into docs/.   Run:  python3 build.py   (needs Pillow)
+Project lists come from capture/pages.json, poster titles from tools/titles.txt,
+full-size pictures from images-original/."""
+import json,os,re,html
+from PIL import Image,ImageOps
+R=os.path.dirname(os.path.abspath(__file__)); D=R+'/docs/'; O=R+'/images-original/'
+SITE='https://www.parabolicny.com'
+EMAIL='info@parabolicny.com'
+e=lambda s:html.escape(s,quote=True)
+cap=json.load(open(R+'/capture/pages.json'))
+titles=dict(l.rstrip('\n').split('=',1) for l in open(R+'/tools/titles.txt') if '=' in l)
+used=set()
+
+def save(src,out,w,crop=None,q=80):
+    im=ImageOps.exif_transpose(Image.open(src)); im=im.convert('RGB')
+    if crop: im=im.crop(crop)
+    if im.width>w: im=im.resize((w,round(im.height*w/im.width)),Image.LANCZOS)
+    p=D+'img/'+out
+    if not os.path.exists(p): im.save(p,'WEBP',quality=q,method=6)
+    used.add(out); return out,*im.size
+
+def split(url):
+    p=url.split('?')[0].split('/'); return p[-2][:8]+'_'+p[-1], p[-1]
+def title(name):
+    b=re.sub(r'\.(jpe?g|png|webp)$','',name)
+    return titles.get(b) or titles[b[:8]]
+def posters(page):
+    out=[]
+    for b in cap[page]['blocks']:
+        if b.startswith('IMG '):
+            f,n=split(b[4:].split(' | ')[0].strip())
+            try: t=title(n)
+            except KeyError: continue
+            slug=re.sub(r'[^a-z0-9]+','-',t.lower()).strip('-')+'-'+f[:4]+'.webp'
+            out.append((t,)+save(O+f,slug,600))
+    return out
+def grid(ps,cls='grid',eager=0):
+    return f'<div class="{cls}">'+''.join(
+      f'<figure><img src="img/{s}" alt="{e(t)} poster" title="{e(t)}" width="{w}" height="{h}"{"" if i<eager else " loading=lazy"}></figure>'
+      for i,(t,s,w,h) in enumerate(ps))+'</div>'
+def find(name): return O+next(f for f in sorted(os.listdir(O)) if f[9:]==name)
+def pic(name,slug,alt,w=1500,crop=None,eager=False,cls=''):
+    s,a,b=save(name if name.startswith('/') else find(name),slug,w,crop,84)
+    return f'<img src="img/{s}" alt="{e(alt)}" width="{a}" height="{b}"{"" if eager else " loading=lazy"}{f" class={cls}" if cls else ""}>'
+ul=lambda xs:'<ul>'+''.join(f'<li>{x}</li>' for x in xs)+'</ul>'
+btn=lambda t,h:f'<a class="btn" href="{h}">{t}</a>'
+
+# ---- logo: grey artwork on black -> transparent white
+lg=Image.open(O+'_logo-from-live-site.png').convert('L'); lg=lg.crop(lg.point(lambda v:255*(v>40)).getbbox())
+mx=lg.getextrema()[1]; a=lg.point(lambda v:min(255,round(v*255/mx)))
+logo=Image.merge('RGBA',[Image.new('L',a.size,255)]*3+[a]); logo.save(D+'img/logo.png'); used.add('logo.png'); LW,LH=logo.size
+bars=a.crop((0,0,round(LW*.435),round(LH*.53))); ic=Image.new('RGB',(192,192),'black'); bars.thumbnail((160,160)); ic.paste('white',((192-bars.width)//2,(192-bars.height)//2),bars); ic.save(D+'img/icon.png'); used.add('icon.png')
+
+NAV=[('Projects',[('Episodic','episodic'),('Theatrical','theatrical'),('Comedy Specials','comedy-specials'),('Documentaries','documentaries'),('ADR / Loop Group','adr-loop-group')]),
+ ('Mixing',[('Stage A - Mix','stage-a-mix'),('Stage C - Mix','stage-c-mix')]),('ADR','adr'),('Team','team'),('Editorial Suite Rental','editorial-suite-rental'),('Contact','contact')]
+def nav(cur):
+    o=''
+    for n,t in NAV:
+        if isinstance(t,list):
+            on=' class="on"' if cur in [x[1] for x in t] else ''
+            o+=f'<div class="dd"><button type="button"{on} aria-haspopup="true" aria-expanded="false">{n}</button><div class="menu">'+''.join(f'<a href="{h}"{" aria-current=page" if h==cur else ""}>{x}</a>' for x,h in t)+'</div></div>'
+        else: o+=f'<a href="{t}"{" class=on aria-current=page" if t==cur else ""}>{n}</a>'
+    return o
+CSS=open(R+'/tools/style.css').read()
+JS=open(R+'/tools/site.js').read()
+ORG={"@context":"https://schema.org","@type":"LocalBusiness","@id":SITE+"/#parabolic","name":"Parabolic NY","description":"Audio post production for film and television in New York: ADR, loop group and voiceover recording, Dolby Atmos mixing, and editorial suite rental.","url":SITE+"/","logo":SITE+"/img/logo.png","image":SITE+"/img/share.jpg","email":EMAIL,"telephone":"+1-646-998-8142","address":{"@type":"PostalAddress","streetAddress":"18 West 21st Street, 5th Floor","addressLocality":"New York","addressRegion":"NY","postalCode":"10010","addressCountry":"US"},"sameAs":["https://www.linkedin.com/company/parabolicny/"]}
+pages=[]
+def page(slug,ttl,desc,body):
+    pages.append(slug); url=SITE+'/'+slug; cur=slug
+    open(D+(slug or 'index')+'.html','w').write(f'''<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(ttl)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}">
+<meta property="og:type" content="website"><meta property="og:title" content="{e(ttl)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#000000"><link rel="icon" href="img/icon.png">
+<link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<style>{CSS}</style><script type="application/ld+json">{json.dumps(ORG)}</script></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="logo" href="./"><img src="img/logo.png" alt="Parabolic NY" width="{LW}" height="{LH}"></a>
+<button class="burger" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span></button><nav aria-label="Main">{nav(cur)}</nav></header>
+<main id="main">{body}</main>
+<footer><a class="logo" href="./"><img src="img/logo.png" alt="Parabolic NY" width="{LW}" height="{LH}" loading="lazy"></a>
+<address>18 West 21st Street, 5th Floor<br>New York, NY 10010<br><a href="tel:+16469988142">+1 646 998 8142</a></address>
+<div class="fl"><a href="studio">Facility</a><a href="editorial-suite-rental">Suite Rental</a><a href="contact">Contact</a></div>
+<div class="fl"><a href="mailto:{EMAIL}">{EMAIL}</a><a href="https://www.linkedin.com/company/parabolicny/">LinkedIn</a></div></footer>
+<script>{JS}</script></body></html>''')
+
+im=Image.open(find('Studio+A.jpg')).convert('RGB'); im=im.crop((0,70,1000,595)).resize((1200,630),Image.LANCZOS); im.save(D+'img/share.jpg',quality=85); used.add('share.jpg')
+A=lambda **k:pic('Studio+A.jpg','stage-a.webp','Mix Stage A at Parabolic, with the projection screen and Avid S6 console',**k)
+B=lambda **k:pic('Studio+B.jpg','stage-b-adr.webp','ADR Stage B at Parabolic, with microphones facing the screen',**k)
+C=lambda **k:pic('Studio+C.jpg','stage-c.webp','Mix Stage C at Parabolic, a 7.1.4 Atmos room',**k)
+
+h=posters('/'); post=h[:5]; adr=h[5:]
+page('','Parabolic NY | Audio Post Production for Film & TV in New York','Parabolic is a New York audio post production studio for film and TV: ADR and loop group recording, Dolby Atmos mixing, sound editorial and edit suite rental.',
+f'''<h1 class="c">Sound for Film &amp; TV</h1><div class="hero">{A(eager=True)}</div>
+<section class="row"><div><h2>Complete<br>Audio Post Production</h2><div class="btns">{btn("View all episodic","episodic")}{btn("View all theatrical","theatrical")}</div></div>{grid(post[::-1] if False else post,"strip",5)}</section>
+<section class="row"><div><h2>ADR and Loop Group Recording</h2><div class="btns">{btn("View all ADR / loop group work","adr")}</div></div>{grid(adr,"strip")}</section>''')
+
+def work(slug,h1,ttl,desc,extra=''):
+    page(slug,ttl,desc,f'<h1 class="c">{h1}</h1>{extra}{grid(posters("/"+slug),"grid",5)}')
+work('episodic','Episodic','TV & Streaming Series Sound | Parabolic NY','Series with sound by Parabolic in New York, including Emily in Paris, Dexter: Resurrection, Russian Doll, Broad City and Last Week Tonight with John Oliver.')
+work('theatrical','Theatrical','Feature Film Sound & Mixing | Parabolic NY','Feature films with sound by Parabolic in New York, including In the Heights, Hereditary, Mean Girls, The Greatest Showman and On Swift Horses.')
+work('comedy-specials','Comedy Specials','Comedy Special Sound & Mixing | Parabolic NY','Stand-up and comedy specials with sound by Parabolic in New York, including John Mulaney, Chris Rock, Amy Schumer, Mike Birbiglia and Sarah Silverman.')
+work('documentaries','Documentaries','Documentary Sound & Mixing | Parabolic NY',"Documentaries with sound by Parabolic in New York, including It's Never Over, Jeff Buckley, Folktales, Savior Complex, One of Us and The Eagle Huntress.")
+work('adr-loop-group','ADR / Loop Group','ADR & Loop Group Credits | Parabolic NY','Films and series with ADR or loop group recorded at Parabolic in New York, including The Bear, Succession, A Complete Unknown and The Night Agent.',f'<p class="c">{btn("About our ADR stage","adr")}</p>')
+
+TA="Mix Stage A boasts a 22'-by-10' projection screen and state-of-the-art theatrical ATMOS technology, along with a two-person S6 mixing console. This Dolby-certified room produces high-quality sound on projects ranging from blockbuster musicals to indie features to stand-up specials."
+SA=['Avid S6 (48 faders split for two-mixer capability)','22 x 10 Screen','2K DCI Projector','Pro Tools HDX Playback Systems','Pro Tools HDX Stem Recorder','Dante Audio Routing','Meyer Sound – Acheron 80','QSC AD-S8T Surround Arrays','QSC Q-SYS Amplification']
+TC='Mix Stage C offers a Dolby-certified 7.1.4 ATMOS mix environment. The room is perfect for 7.1.4, 7.1, 5.1 mixing for both film and television.'
+SC=['Dolby Certified Room Design','Avid S6 Console','Pro Tools HDX System','Dante Audio Routing','JBL Speakers','QSC Q-SYS Monitoring System']
+TB='Parabolic offers ADR, Loop Group, and Voiceover recording for features, episodic, documentary, podcasts and video games. With the ability to connect remotely to studios around the world utilizing Cleanfeed, Zoom, and Source Connect, our ergonomic room provides an exceptional recording experience.'
+SB=['10 x 6 Projector Screen','Pro Tools HD Native Playback System','Hear Technologies Personal Monitoring','Avalon Microphone preamps','JBL 3677 Screen Arrays','JBL 8330 Surround Speakers']
+MIC=['AKG D1000E','AKG Perception 420','DPA 4061','Neumann U87','Neumann KMR 81i','Schoeps CMIT 5U','Sennheiser MKH 416','Sennheiser MKE 600','Sanken COS-11D']
+REM='''<p>As a simple, user-friendly remote option, we offer a SAG-Approved workflow. We provide talent with a portable, easy-to-build microphone rig, which allows for high-quality remote voice recording which is in sync with video.</p><p>For ADR recording sessions, a professional engineer supervises the remote recording session. The engineer supplies beep cues for talent and is able to play back and edit the takes on request. The engineer controls the streaming of low-latency, high-quality video as well. With no space limitations, any number of clients can remotely observe and direct talent in real-time, and multiple actors can be recorded simultaneously for loop group recordings.</p>'''
+def room(tag,h1,img,txt,spec,more='',id=''):
+    return f'<section class="room"{f" id={id}" if id else ""}><div>{img}<div class="btns c">{btn("Book now","contact")}</div></div><div><{tag}>{h1}</{tag}><p>{e(txt)}</p>{ul(spec)}{more}</div></section>'
+page('stage-a-mix','Dolby Atmos Theatrical Mix Stage in NYC | Parabolic Stage A','Mix Stage A at Parabolic in Manhattan: a Dolby-certified theatrical Atmos room with a 22 x 10 screen, 2K DCI projector and two-person Avid S6 console.',room('h1','Mix Stage A',A(eager=True),TA,SA))
+page('stage-c-mix','7.1.4 Atmos Mixing for Film & TV in NYC | Parabolic Stage C','Mix Stage C at Parabolic in Manhattan: a Dolby-certified 7.1.4 Atmos room for 7.1.4, 7.1 and 5.1 film and television mixing.',room('h1','Mix Stage C',C(eager=True),TC,SC))
+page('adr','ADR, Loop Group & Voiceover Recording in NYC | Parabolic','Record ADR, loop group and voiceover in Manhattan or remotely at Parabolic, with Cleanfeed, Zoom and Source Connect. For film, TV, podcasts and video games.',
+ f'<h1 class="c">ADR, Loop Group, and Voiceover Recording</h1><p class="c sub">(In-studio &amp; Remote)</p>'
+ +f'<section class="room"><div>{B(eager=True)}<div class="btns c">{btn("Book now","contact")}</div></div><div><p>{TB}</p><div class="two"><div>{ul(SB)}</div><div><h3>Microphones</h3>{ul(MIC)}</div></div></div></section>'
+ +f'<section class="text" id="remote"><h2>Remote ADR: Can’t get to the studio?</h2>{REM}</section><h2 class="c">Projects with ADR recorded at Parabolic</h2>'+grid(posters('/adr')))
+page('studio','Facility: Mix Stages & ADR Stage in Manhattan | Parabolic NY','Tour Parabolic in New York’s Flatiron District: two Dolby-certified mix stages and an ADR stage for film, television, podcasts and video games.',
+ '<h1 class="c">Facility</h1>'+room('h2','Stage A - Mix',A(eager=True),TA,SA)+room('h2','Stage B - ADR',B(),TB,SB,'<p><a href="adr#remote">Remote ADR option</a></p>')+room('h2','Stage C - Mix',C(),TC,SC))
+
+T=[('Lewis Goldstein','Owner, Supervising Sound Editor, Re-Recording Mixer','lew','nm0326261','Jaws+2.jpeg'),('Cate Montana','Managing Director, Sound Supervisor','cate','nm1265009','JPEG+image.jpg'),('Wen Hsuan Tseng','Foley Supervisor - Mixer - Sound Editor','wen','nm4139131',''),('Alexis Soto','Sound Effects Editor - Sound Designer','alex','nm0815500',''),('Alfred DeGrand','Dialogue Editor - ADR Supervisor - Sound Editor','al','nm2674055',''),('Vinny Alfano','Re-Recording Mixer - ADR Mixer - Sound Editor','vinny','nm6258778',''),('Bennett Kerr','Sound Effects Editor - Sound Designer','bennett','nm10140778',''),('Julia Skubisz Birkeland','Dialogue Editor - Sound Editor','julia','nm11210592',''),('Zac Swanner','Assistant Sound Editor - Sound Editor','zac','nm9766792',''),('Megan Chase','Assistant Sound Editor - Sound Editor','megan','nm14129955',''),('Rebeca Lindenfeld','ADR Supervisor','rebeca','nm10018329','img_3201.jpg'),('James Spano','Director of Operations','james','',''),('Jackie Salerno','Scheduling Manager','jackie','',''),('Maja Sinovcic','Facility Manager','maja','',''),('Abby Beckerman','Client Services Manager','abby','',''),('Jolanta Montemarano','CFO','jolanta','','')]
+page('team','Our Team: Sound Editors & Re-Recording Mixers | Parabolic NY','Meet the Parabolic team in New York: supervising sound editors, re-recording mixers, ADR supervisors, sound designers and Foley.',
+ '<h1 class="c">Team</h1><div class="team">'+''.join(f'<section><h2>{n}</h2><div>{pic(p,"team-"+m+".webp",n+"’s dog",500) if p else ""}</div><div><p>{r}</p><p><a href="mailto:{m}@parabolicny.com">{m}@parabolicny.com</a></p>'+(f'<p><a href="https://www.imdb.com/name/{i}/"><b>IMDb →</b></a></p>' if i else '')+'</div></section>' for n,r,m,i,p in T)+'</div>')
+
+S=[('LOBBY.jpg','Lobby'),('KITCHEN.jpg','Kitchen'),('BULLPEN.jpg','Bullpen'),('EDIT+1.jpg','Edit 1'),('EDIT+2.jpg','Edit 2'),('EDIT+2','Edit 2, windows'),('EDIT+3.jpg','Edit 3'),('EDIT+4.jpg','Edit 4'),('ROOM+5.jpg','Room 5'),('EDIT+6.jpg','Edit 6'),('EDIT+7.jpg','Edit 7'),('EDIT+8.jpg','Edit 8'),('EDIT+9.jpg','Edit 9')]
+page('editorial-suite-rental','Editing Suite Rental in the Flatiron District, NYC | Parabolic','Rent picture and sound editing rooms in Manhattan’s Flatiron District, with natural light, on-call tech support and client services available on request.',
+ f'''<section class="room"><div><h1>Editorial Suite Rental</h1><p>In addition to our award-winning sound services, Parabolic also rents state-of-the-art editing rooms for both picture and sound editorial.</p><p>Centrally located in the Flatiron District, our suites are equipped with cutting-edge post-production technology, ideal for feature film, documentary, episodic and commercial projects.</p><p>With spacious, customizable layouts, comfortable floor plans and ample natural light, our rentals also come with full on-call tech support, as well as client services (available upon request).</p><p>We will work with you throughout the creative process to conceptualize and accommodate the optimal onsite experience for your project’s needs.</p><p>For additional information, please email <a href="mailto:{EMAIL}">{EMAIL}</a>.</p></div><div>{pic(O+"_sign-from-live-site.png","sign.webp","Framed Parabolic logo on the wall",700,(58,51,758,1299),True,"tall")}</div></section>
+<div class="suites">'''+''.join(f'<figure>{pic(f,"suite-"+re.sub("[^a-z0-9]+","-",n.lower())+".webp",n+" at Parabolic’s editorial suites",1200,(200,16,1310,844))}<figcaption>{n}</figcaption></figure>' for f,n in S)+f'''</div>
+<section class="plan"><h2 class="c">Floor Plan</h2>{pic("245th+layout.png","floor-plan.webp","Floor plan of the editorial suites",1000)}</section>''')
+
+def loc(n,a,b,q): return f'<div class="loc"><div><h2>{n}</h2><p>{a}<br>{b}</p><p><a href="https://www.google.com/maps/search/?api=1&amp;query={q}">Directions</a></p></div><iframe title="Map of {a}" src="https://www.google.com/maps?q={q}&amp;z=14&amp;output=embed" loading="lazy"></iframe></div>'
+page('contact','Contact & Booking | Parabolic NY, Flatiron District','Book a mix, ADR session or edit suite at Parabolic. 18 West 21st Street, 5th Floor, New York, NY 10010. Call +1 646 998 8142 or email info@parabolicny.com.',
+ f'''<h1 class="c">Contact</h1><section class="room top"><div><p class="big"><a href="mailto:{EMAIL}">{EMAIL}</a><br><a href="tel:+16469988142">+1 646 998 8142</a></p>{loc("Sound","18 West 21st Street, 5th Floor","New York, NY 10010","18+West+21st+Street,+New+York,+NY+10010")}{loc("Editorial","49 West 24th Street, 7th Floor","New York, NY 10010","49+West+24th+Street,+New+York,+NY+10010")}</div>
+<form id="cf" data-to="{EMAIL}"><div class="two"><label>First Name <i>(required)</i><input name="first" autocomplete="given-name" required></label><label>Last Name <i>(required)</i><input name="last" autocomplete="family-name" required></label></div><label>Message <i>(required)</i><textarea name="msg" rows="4" required></textarea></label><button class="btn">Write email</button><p class="note">Opens your email app with your message ready to send.</p></form></section>''')
+page('404','Page not found | Parabolic NY','This page could not be found.',f'<h1 class="c">Page not found</h1><p class="c">{btn("Go to the homepage",SITE+"/")}</p>'); pages.remove('404')
+f=D+'404.html'; s=open(f).read().replace('<title>','<meta name="robots" content="noindex"><title>'); s=re.sub(r'<link rel="canonical"[^>]*>','',s); open(f,'w').write(s)
+for old,new in {'projects':'episodic','mixing':'stage-a-mix','suite-rental':'editorial-suite-rental','home':''}.items():
+    open(D+old+'.html','w').write(f'<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Parabolic NY</title><link rel="canonical" href="{SITE}/{new}"><meta http-equiv="refresh" content="0;url={new or "./"}"><p><a href="{new or "./"}">This page has moved</a></p></html>')
+open(D+'sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{SITE}/{p}</loc></url>' for p in pages)+'</urlset>\n')
+open(D+'robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n'); open(D+'.nojekyll','w').close()
+for x in os.listdir(D+'img'):
+    if x not in used: os.remove(D+'img/'+x)
+print(len(pages),'pages,',len(used),'images')
