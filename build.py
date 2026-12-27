@@ -104,10 +104,20 @@ C=lambda **k:pic('Studio+C.jpg','stage-c.webp','Mix Stage C at Parabolic, a 7.1.
 h=posters('/'); post=h[:5]; adr=h[5:]
 # drifting posters at the top of the main page (titles as in tools/titles.txt); the first six show as a still row when motion is off
 OPEN=['Emily in Paris','The Greatest Showman','Mean Girls','In the Heights','Russian Doll','John Mulaney: Kid Gorgeous',
- 'Hereditary','Broad City','On Swift Horses','Modern Love','Chris Rock: Tamborine','Shotgun Wedding','Uncoupled','Lisa Frankenstein','Search Party','Amy Schumer: Growing']
-jobs={p[0]:p for s in ('/episodic','/theatrical','/comedy-specials') for p in posters(s)}
+ 'On Swift Horses','Hereditary','Dexter: Resurrection','Broad City','Scary Movie 6','Modern Love',"Tom Clancy's Jack Ryan: Ghost War",'Lisa Frankenstein','Uncoupled','Maximum Pleasure Guaranteed','Chris Rock: Tamborine','I Play Rocky','Shotgun Wedding',
+ "It's Never Over, Jeff Buckley",'Search Party','Fuze','Amy Schumer: Growing','Jeff Ross: Take a Banana for the Ride','You Hurt My Feelings','Dexter: Original Sin','Eileen','Folktales','The Other Two','Merv','Savior Complex','Oslo']
+# newer titles: these drift in more often than the rest
+NEW=['Emily in Paris','Dexter: Resurrection','Maximum Pleasure Guaranteed','Free Bert','Dexter: Original Sin',
+ 'I Play Rocky','Clashing Through the Snow',"Tom Clancy's Jack Ryan: Ghost War",'Scary Movie 6','The Julia Set','Merv','On Swift Horses','Fuze','Time Cut','Mean Girls','Lisa Frankenstein','Which Brings Me to You',
+ 'Jeff Ross: Take a Banana for the Ride','He Said She Said: Till Death Do Us Part','The A List',"It's Never Over, Jeff Buckley",'Folktales','No Baby on Board','The Carman Family Deaths']
+jobs={p[0]:p for s in ('/episodic','/theatrical','/comedy-specials','/documentaries') for p in posters(s)}  # same order as the pages below, so file names stay the same
+assert set(NEW)<=set(jobs),set(NEW)-set(jobs)
+# titles to keep out of the drifting posters (they stay on their own pages)
+SKIP=['The Bear','Succession']
+# every other job except ADR-only ones, one poster per title: site.js brings these in as other posters drift off the screen
+MORE='<script type="application/json" id="jobs">'+json.dumps({'new':[t for t in NEW if t in jobs],'more':[[p[1],t] for t,p in jobs.items() if t not in OPEN+SKIP]},ensure_ascii=False).replace('<','\\u003c')+'</script>'
 page('','Parabolic NY | Audio Post Production for Film & TV in New York','Parabolic is a New York audio post production studio for film and TV: ADR and loop group recording, Dolby Atmos mixing, sound editorial and edit suite rental.',
-f'''<h1 class="c">Sound for Film &amp; TV</h1>{grid([jobs[t] for t in OPEN],"strip opening",6)}
+f'''<h1 class="c">Sound for Film &amp; TV</h1>{grid([jobs[t] for t in OPEN],"strip opening",6)}{MORE}
 {intro('Parabolic is an audio post production studio in Manhattan’s Flatiron District. We handle sound for feature films, series, documentaries and comedy specials, with two Dolby-certified <a href="studio">mix stages</a>, an <a href="adr">ADR and loop group stage</a>, and <a href="editorial-suite-rental">editing suites for rent</a>.')}
 <section class="row"><div><h2>Complete<br>Audio Post Production</h2><div class="btns">{btn("View all episodic","episodic")}{btn("View all theatrical","theatrical")}</div></div>{grid(post[::-1] if False else post,"strip",5)}</section>
 <section class="row"><div><h2>ADR and Loop Group Recording</h2><div class="btns">{btn("View all ADR / loop group work","adr")}</div></div>{grid(adr,"strip")}</section>''')
