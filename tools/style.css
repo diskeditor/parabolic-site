@@ -47,3 +47,10 @@ nav{display:none;position:absolute;left:0;right:0;top:100%;background:#000;flex-
 .grid figure:hover,.strip figure:hover{transform:translateY(-5px);border-color:#9b6dff;box-shadow:0 16px 24px rgba(0,0,0,.7),0 0 18px rgba(124,77,255,.7)}
 @media(prefers-reduced-motion:reduce){.grid figure,.strip figure{transition:none}}
 @media(max-width:560px){.opening.strip figure:nth-child(n){display:block}}
+/* drifting posters on the main page (moved by site.js) */
+.opening figure:nth-child(n+7){display:none!important}
+.opening.drift{display:block;position:relative;height:clamp(420px,68vh,720px);margin:0;overflow:hidden;perspective:1100px}
+.opening.drift figure:nth-child(n){display:block!important;position:absolute;left:0;top:0;width:clamp(92px,12.5vw,190px);transition:border-color .18s;will-change:transform}
+.opening.drift figure:hover{transform:none}
+.opening.drift button{position:absolute;right:var(--g);bottom:12px;z-index:200;padding:8px 16px;font-size:13px;background:#000}.opening.drift button:hover{background:#fff}
+@media(max-width:560px){.opening.drift figure:nth-child(n+10){display:none!important}}

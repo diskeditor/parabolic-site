@@ -102,8 +102,9 @@ B=lambda **k:pic('Studio+B.jpg','stage-b-adr.webp','ADR Stage B at Parabolic, wi
 C=lambda **k:pic('Studio+C.jpg','stage-c.webp','Mix Stage C at Parabolic, a 7.1.4 Atmos room',**k)
 
 h=posters('/'); post=h[:5]; adr=h[5:]
-# opening posters on the main page, in this order (titles as in tools/titles.txt)
-OPEN=['Emily in Paris','The Greatest Showman','Mean Girls','In the Heights','Russian Doll','John Mulaney: Kid Gorgeous']
+# drifting posters at the top of the main page (titles as in tools/titles.txt); the first six show as a still row when motion is off
+OPEN=['Emily in Paris','The Greatest Showman','Mean Girls','In the Heights','Russian Doll','John Mulaney: Kid Gorgeous',
+ 'Hereditary','Broad City','On Swift Horses','Modern Love','Chris Rock: Tamborine','Shotgun Wedding','Uncoupled','Lisa Frankenstein','Search Party','Amy Schumer: Growing']
 jobs={p[0]:p for s in ('/episodic','/theatrical','/comedy-specials') for p in posters(s)}
 page('','Parabolic NY | Audio Post Production for Film & TV in New York','Parabolic is a New York audio post production studio for film and TV: ADR and loop group recording, Dolby Atmos mixing, sound editorial and edit suite rental.',
 f'''<h1 class="c">Sound for Film &amp; TV</h1>{grid([jobs[t] for t in OPEN],"strip opening",6)}
