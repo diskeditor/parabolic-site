@@ -1,0 +1,41 @@
+/* 3D version: loaded after style.css. Dark raised surfaces, purple outlines. */
+:root{--bg:#14161a;--card:#1b1e23;--raised:#262a31;--well:#0e1013;--line:#343a44;--out:#9b6dff;--sel:#7c4dff;
+--hi:linear-gradient(180deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.04) 48%,rgba(0,0,0,.07) 52%,rgba(0,0,0,.32) 100%);
+--soft:linear-gradient(180deg,rgba(255,255,255,.09) 0,rgba(255,255,255,.015) 130px,rgba(0,0,0,.16) 100%);
+--lo:linear-gradient(180deg,rgba(0,0,0,.26) 0%,rgba(0,0,0,.04) 55%,rgba(255,255,255,.12) 100%);
+--edge:inset 0 1.25px 0 rgba(255,255,255,.62),inset 0 3px 3px -1px rgba(255,255,255,.22),inset 0 -2px 0 rgba(0,0,0,.5),inset 0 -4px 4px -2px rgba(0,0,0,.35);
+--cedge:inset 0 1.25px 0 rgba(255,255,255,.34),inset 0 -2px 0 rgba(0,0,0,.5);--lift:0 7px 10px rgba(0,0,0,.55);--glow:0 0 18px rgba(124,77,255,.7)}
+html,body{background-color:var(--bg)}body{color:#e8eaed;background-image:radial-gradient(1100px 520px at 50% -160px,rgba(124,77,255,.2),transparent)}
+h1,h2{font-weight:700;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.55),0 6px 14px rgba(0,0,0,.6)}
+/* buttons and menu */
+.btn,nav>a,nav .dd>button{background-color:var(--raised);background-image:var(--hi);box-shadow:var(--edge),var(--lift);border:1px solid var(--out);border-radius:12px;color:#fff;font-weight:600}
+.btn{padding:14px 30px}.btn:hover{background-color:var(--sel);color:#fff;box-shadow:var(--edge),var(--lift),var(--glow)}
+nav{gap:10px}nav>a,nav .dd>button{padding:9px 15px;border-color:var(--line);font-size:15px;border-radius:10px}
+nav>a:hover,nav .dd>button:hover{opacity:1;border-color:var(--out)}
+nav .on{background-color:var(--sel)!important;border-color:var(--out);box-shadow:var(--edge),var(--lift),var(--glow)}
+.btn:active,nav>a:active,nav .dd>button:active{background-image:var(--lo);box-shadow:inset 0 2px 5px rgba(0,0,0,.65)}
+.menu{background-color:var(--card);background-image:var(--soft);border:1px solid var(--out);border-radius:14px;box-shadow:var(--cedge),0 14px 26px rgba(0,0,0,.7);padding:10px;gap:2px}
+.menu a{padding:8px 14px;border-radius:8px;text-decoration:none!important}.menu a:hover{background:#262b33;opacity:1}.menu [aria-current]{background:var(--sel)}
+.dd::after{content:"";position:absolute;left:0;right:0;top:100%;height:8px}.menu{top:calc(100% + 7px)}
+/* cards */
+.row,.room,.text,.team section,.plan,form,.loc,footer{background-color:var(--card);background-image:var(--soft);box-shadow:var(--cedge),var(--lift);border:1px solid var(--line);border-radius:18px}
+.row,.room,.plan{padding:34px}.row{margin-top:44px}.room{margin-bottom:44px}.text{padding:34px 40px;margin-bottom:56px}
+.room.top{background:none;border:0;box-shadow:none;padding:0}form,.loc{padding:26px}.loc{margin-bottom:24px}
+.hero,.room>div>img,.suites img,.loc iframe,.team img{border-radius:16px}
+.hero,.strip figure,.grid figure,.room>div>img,.suites figure{border:1px solid #454c58;box-shadow:0 10px 18px rgba(0,0,0,.65)}
+.hero,.strip figure,.grid figure{position:relative;overflow:hidden}.hero{border:2px solid var(--out);box-shadow:0 12px 24px rgba(0,0,0,.7),0 0 26px rgba(124,77,255,.32)}
+/* shiny top edge and shaded bottom drawn over pictures */
+.hero::after,.strip figure::after,.grid figure::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -3px 5px rgba(0,0,0,.5);pointer-events:none}
+.grid{gap:22px;padding:14px var(--g)}.grid figure,.strip figure{border-radius:12px;transition:transform .18s,box-shadow .18s}
+.grid figure:hover,.strip figure:hover{transform:translateY(-5px);border-color:var(--out);box-shadow:0 16px 24px rgba(0,0,0,.7),var(--glow)}
+.suites figure{background-color:var(--card);background-image:var(--soft);border-radius:16px;overflow:hidden}.suites img{border-radius:0}figcaption{padding:12px 16px;font-weight:600;color:#e8eaed}
+.team{display:grid;gap:18px}.team section{padding:24px 28px;border-top:1px solid var(--line)}.team p:last-child{margin:0}
+li::marker{color:var(--out)}
+/* recessed fields */
+input,textarea{background-color:var(--well);background-image:var(--lo);border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-top:8px;box-shadow:inset 0 2px 5px rgba(0,0,0,.65)}
+footer{margin:0 var(--g) 40px;padding:34px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:1180px){nav{gap:7px}nav>a,nav .dd>button{padding:8px 10px;font-size:14px}.logo img{width:230px}}
+@media(max-width:860px){.logo img{width:200px}nav{background:var(--bg);gap:12px}nav>a,nav .dd>button{font-size:17px;min-width:250px;text-align:center;padding:12px}
+.menu,.dd:hover .menu{background:none;border:0;box-shadow:none}.dd::after{display:none}.row,.room,.plan,.text{padding:20px}.room.top{padding:0}.team section{padding:20px}.grid{padding:10px var(--g)}
+.burger{background-color:var(--raised);background-image:var(--hi);box-shadow:var(--edge),var(--lift);border:1px solid var(--out);border-radius:10px;padding:5px 11px}.burger span{width:24px}}
