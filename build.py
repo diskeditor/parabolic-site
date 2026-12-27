@@ -155,7 +155,7 @@ f=D+'404.html'; s=open(f).read().replace('<title>','<meta name="robots" content=
 for old,new in {'projects':'episodic','mixing':'stage-a-mix','suite-rental':'editorial-suite-rental','home':''}.items():
     open(D+old+'.html','w').write(f'<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Parabolic NY</title><link rel="canonical" href="{SITE}/{new}"><meta http-equiv="refresh" content="0;url={new or "./"}"><p><a href="{new or "./"}">This page has moved</a></p></html>')
 open(D+'sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{SITE}/{p}</loc></url>' for p in pages)+'</urlset>\n')
-open(D+'robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n'); open(D+'.nojekyll','w').close()
+open(D+'robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n'); open(D+'.nojekyll','w').close(); open(D+'CNAME','w').write('www.parabolicny.com\n')
 for x in os.listdir(D+'img'):
     if x not in used: os.remove(D+'img/'+x)
 print(len(pages),'pages,',len(used),'images')

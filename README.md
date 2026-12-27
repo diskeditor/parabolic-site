@@ -8,4 +8,4 @@ The website is in `docs/` (served by GitHub Pages from main). Don't edit `docs/`
 - `images-original/`: pictures from the old site
 - `capture/`: old Squarespace content, captured 2026-12-26; `pages.json` also sets the poster lists
 
-The domain is not connected yet. When it is, add `docs/CNAME` with `www.parabolicny.com`.
+Domain: `docs/CNAME` holds www.parabolicny.com. DNS is at GoDaddy (www -> diskeditor.github.io; root -> GitHub Pages addresses).
