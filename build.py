@@ -3,7 +3,7 @@
 Project lists come from capture/pages.json, poster titles from tools/titles.txt,
 full-size pictures from images-original/."""
 import json,os,re,html
-from PIL import Image,ImageOps
+from PIL import Image,ImageFilter,ImageOps
 R=os.path.dirname(os.path.abspath(__file__)); D=R+'/docs/'; O=R+'/images-original/'
 SITE='https://www.parabolicny.com'
 EMAIL='info@parabolicny.com'
@@ -52,8 +52,15 @@ btn=lambda t,h:f'<a class="btn" href="{h}">{t}</a>'
 # ---- logo: grey artwork on black -> transparent white
 lg=Image.open(O+'_logo-from-live-site.png').convert('L'); lg=lg.crop(lg.point(lambda v:255*(v>40)).getbbox())
 mx=lg.getextrema()[1]; a=lg.point(lambda v:min(255,round(v*255/mx)))
-logo=Image.merge('RGBA',[Image.new('L',a.size,255)]*3+[a]); logo.save(D+'img/logo.png'); used.add('logo.png'); LW,LH=logo.size
+LW,LH=a.size
 bars=a.crop((0,0,round(LW*.435),round(LH*.53))); ic=Image.new('RGB',(192,192),'black'); bars.thumbnail((160,160)); ic.paste('white',((192-bars.width)//2,(192-bars.height)//2),bars); ic.save(D+'img/icon.png'); used.add('icon.png')
+# ---- purple logo for header and footer; faint edge specks removed so it is clean on black
+from PIL import ImageChops
+logo=Image.open(O+'_logo-purple.png').convert('RGBA'); al=logo.getchannel('A').point(lambda v:max(0,min(255,round((v-90)*255/150))))
+core=al.point(lambda v:255*(v>200)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(5))
+line=Image.new('L',al.size,0); line.paste(255,(0,136,al.width,al.height)); bar=Image.new('L',al.size,0); bar.paste(255,(0,0,262,72))
+al=ImageChops.multiply(al,ImageChops.lighter(core,ImageChops.lighter(line,bar)))
+logo.putalpha(al); logo.save(D+'img/parabolic-logo.png'); used.add('parabolic-logo.png'); LW,LH=logo.size
 
 NAV=[('Projects',[('Episodic','episodic'),('Theatrical','theatrical'),('Comedy Specials','comedy-specials'),('Documentaries','documentaries'),('ADR / Loop Group','adr-loop-group')]),
  ('Mixing',[('Stage A - Mix','stage-a-mix'),('Stage C - Mix','stage-c-mix')]),('ADR','adr'),('Team','team'),('Editorial Suite Rental','editorial-suite-rental'),('Contact','contact')]
@@ -67,7 +74,7 @@ def nav(cur):
     return o
 CSS=open(R+'/tools/style.css').read()
 JS=open(R+'/tools/site.js').read()
-ORG={"@context":"https://schema.org","@type":"LocalBusiness","@id":SITE+"/#parabolic","name":"Parabolic NY","description":"Audio post production for film and television in New York: ADR, loop group and voiceover recording, Dolby Atmos mixing, and editorial suite rental.","url":SITE+"/","logo":SITE+"/img/logo.png","image":SITE+"/img/share.jpg","email":EMAIL,"telephone":"+1-646-998-8142","address":{"@type":"PostalAddress","streetAddress":"18 West 21st Street, 5th Floor","addressLocality":"New York","addressRegion":"NY","postalCode":"10010","addressCountry":"US"},"sameAs":["https://www.linkedin.com/company/parabolicny/"]}
+ORG={"@context":"https://schema.org","@type":"LocalBusiness","@id":SITE+"/#parabolic","name":"Parabolic NY","description":"Audio post production for film and television in New York: ADR, loop group and voiceover recording, Dolby Atmos mixing, and editorial suite rental.","url":SITE+"/","logo":SITE+"/img/parabolic-logo.png","image":SITE+"/img/share.jpg","email":EMAIL,"telephone":"+1-646-998-8142","address":{"@type":"PostalAddress","streetAddress":"18 West 21st Street, 5th Floor","addressLocality":"New York","addressRegion":"NY","postalCode":"10010","addressCountry":"US"},"sameAs":["https://www.linkedin.com/company/parabolicny/"]}
 pages=[]
 def page(slug,ttl,desc,body):
     pages.append(slug); url=SITE+'/'+slug; cur=slug
@@ -79,10 +86,10 @@ def page(slug,ttl,desc,body):
 <link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <style>{CSS}</style><script type="application/ld+json">{json.dumps(ORG)}</script></head><body>
 <a class="skip" href="#main">Skip to content</a>
-<header><a class="logo" href="./"><img src="img/logo.png" alt="Parabolic NY" width="{LW}" height="{LH}"></a>
+<header><a class="logo" href="./"><img src="img/parabolic-logo.png" alt="Parabolic NY" width="{LW}" height="{LH}"></a>
 <button class="burger" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span></button><nav aria-label="Main">{nav(cur)}</nav></header>
 <main id="main">{body}</main>
-<footer><a class="logo" href="./"><img src="img/logo.png" alt="Parabolic NY" width="{LW}" height="{LH}" loading="lazy"></a>
+<footer><a class="logo" href="./"><img src="img/parabolic-logo.png" alt="Parabolic NY" width="{LW}" height="{LH}" loading="lazy"></a>
 <address>18 West 21st Street, 5th Floor<br>New York, NY 10010<br><a href="tel:+16469988142">+1 646 998 8142</a></address>
 <div class="fl"><a href="studio">Facility</a><a href="editorial-suite-rental">Suite Rental</a><a href="contact">Contact</a></div>
 <div class="fl"><a href="mailto:{EMAIL}">{EMAIL}</a><a href="https://www.linkedin.com/company/parabolicny/">LinkedIn</a></div></footer>

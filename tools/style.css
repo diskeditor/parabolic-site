@@ -2,14 +2,14 @@
 @font-face{font-family:In;src:url(fonts/inter.woff2);font-weight:100 900;font-display:swap}
 *{box-sizing:border-box}html{background:#000;scroll-behavior:smooth}
 body{margin:0;color:#fff;background:#000;font:400 17px/1.55 SG,system-ui,sans-serif;--g:clamp(20px,7vw,100px)}
-a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}a:hover{opacity:.7}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}a:hover{opacity:.7}.logo:hover{opacity:1}
 :focus-visible{outline:2px solid #fff;outline-offset:4px}
 img{max-width:100%;height:auto;display:block}
 h1,h2{font-family:In,system-ui,sans-serif;font-weight:500;text-transform:uppercase;font-size:clamp(26px,2.6vw,38px);line-height:1.15;letter-spacing:-.01em;margin:0 0 24px;text-wrap:balance}
 h3{font:500 17px SG;margin:0 0 12px}.c{text-align:center;justify-content:center}
 .skip{position:absolute;left:-999px}.skip:focus{left:10px;top:10px;background:#000;z-index:9}
 header{display:flex;justify-content:space-between;align-items:center;padding:42px var(--g) 36px;position:relative;z-index:5}
-.logo img{width:320px;opacity:.5}
+.logo img{width:320px}
 nav{display:flex;gap:16px;align-items:center}nav a,nav button{color:#fff;background:none;border:0;padding:4px 0;font:inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
 nav .on{box-shadow:0 1px #fff}.dd{position:relative}
 .menu{display:none;position:absolute;right:0;top:100%;background:#000;padding:12px 18px;border:1px solid #444;flex-direction:column;gap:4px}
