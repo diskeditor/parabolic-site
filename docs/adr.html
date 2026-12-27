@@ -48,6 +48,11 @@ nav{display:none;position:absolute;left:0;right:0;top:100%;background:#000;flex-
 .dd{text-align:center}.menu,.dd:hover .menu{display:none;position:static;border:0;padding:8px 0;font-size:17px}.dd.open .menu{display:flex}
 .row,.room{grid-template-columns:1fr;gap:28px}.row{margin-top:56px}.room{margin-top:28px;margin-bottom:64px}.hero img{aspect-ratio:1.6}.suites{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.grid{grid-template-columns:repeat(2,1fr);gap:10px;padding:10px}.strip{grid-template-columns:repeat(3,1fr)}.strip figure:nth-child(n+4){display:none}.two,.suites,footer{grid-template-columns:1fr}.team section{grid-template-columns:1fr;gap:12px}.btn{padding:14px 24px}}
+/* raised posters */
+.grid figure,.strip figure{position:relative;overflow:hidden;border:1px solid #454c58;border-radius:12px;box-shadow:0 10px 18px rgba(0,0,0,.65);transition:transform .18s,box-shadow .18s}
+.grid figure::after,.strip figure::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -3px 5px rgba(0,0,0,.5);pointer-events:none}
+.grid figure:hover,.strip figure:hover{transform:translateY(-5px);border-color:#9b6dff;box-shadow:0 16px 24px rgba(0,0,0,.7),0 0 18px rgba(124,77,255,.7)}
+@media(prefers-reduced-motion:reduce){.grid figure,.strip figure{transition:none}}
 </style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "@id": "https://www.parabolicny.com/#parabolic", "name": "Parabolic NY", "description": "Audio post production for film and television in New York: ADR, loop group and voiceover recording, Dolby Atmos mixing, and editorial suite rental.", "url": "https://www.parabolicny.com/", "logo": "https://www.parabolicny.com/img/parabolic-logo.png", "image": "https://www.parabolicny.com/img/share.jpg", "email": "info@parabolicny.com", "telephone": "+1-646-998-8142", "address": {"@type": "PostalAddress", "streetAddress": "18 West 21st Street, 5th Floor", "addressLocality": "New York", "addressRegion": "NY", "postalCode": "10010", "addressCountry": "US"}, "sameAs": ["https://www.linkedin.com/company/parabolicny/"]}</script></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header><a class="logo" href="./"><img src="img/parabolic-logo.png" alt="Parabolic NY" width="600" height="146"></a>
