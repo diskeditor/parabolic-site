@@ -102,8 +102,11 @@ B=lambda **k:pic('Studio+B.jpg','stage-b-adr.webp','ADR Stage B at Parabolic, wi
 C=lambda **k:pic('Studio+C.jpg','stage-c.webp','Mix Stage C at Parabolic, a 7.1.4 Atmos room',**k)
 
 h=posters('/'); post=h[:5]; adr=h[5:]
+# opening posters on the main page, in this order (titles as in tools/titles.txt)
+OPEN=['Emily in Paris','The Greatest Showman','Mean Girls','In the Heights','Russian Doll','John Mulaney: Kid Gorgeous']
+jobs={p[0]:p for s in ('/episodic','/theatrical','/comedy-specials') for p in posters(s)}
 page('','Parabolic NY | Audio Post Production for Film & TV in New York','Parabolic is a New York audio post production studio for film and TV: ADR and loop group recording, Dolby Atmos mixing, sound editorial and edit suite rental.',
-f'''<h1 class="c">Sound for Film &amp; TV</h1><div class="hero">{A(eager=True)}</div>
+f'''<h1 class="c">Sound for Film &amp; TV</h1>{grid([jobs[t] for t in OPEN],"strip opening",6)}
 {intro('Parabolic is an audio post production studio in Manhattan’s Flatiron District. We handle sound for feature films, series, documentaries and comedy specials, with two Dolby-certified <a href="studio">mix stages</a>, an <a href="adr">ADR and loop group stage</a>, and <a href="editorial-suite-rental">editing suites for rent</a>.')}
 <section class="row"><div><h2>Complete<br>Audio Post Production</h2><div class="btns">{btn("View all episodic","episodic")}{btn("View all theatrical","theatrical")}</div></div>{grid(post[::-1] if False else post,"strip",5)}</section>
 <section class="row"><div><h2>ADR and Loop Group Recording</h2><div class="btns">{btn("View all ADR / loop group work","adr")}</div></div>{grid(adr,"strip")}</section>''')
