@@ -62,7 +62,7 @@ line=Image.new('L',al.size,0); line.paste(255,(0,136,al.width,al.height)); bar=I
 al=ImageChops.multiply(al,ImageChops.lighter(core,ImageChops.lighter(line,bar)))
 logo.putalpha(al); logo.save(D+'img/parabolic-logo.png'); used.add('parabolic-logo.png'); LW,LH=logo.size
 
-NAV=[('Work','work'),('Studios',[('Mix Stages','mixing'),('ADR &amp; Loop Group','adr'),('Editing Suites','editorial-suite-rental')]),('Team','team'),('Contact','contact')]
+NAV=[('Home','./'),('Work','work'),('Studios',[('Mix Stages','mixing'),('ADR &amp; Loop Group','adr'),('Editing Suites','editorial-suite-rental')]),('Team','team'),('Contact','contact')]
 # buttons on the Work pages: name, page, poster lists it shows (each is its own page, so each can be found on Google)
 CATS=[('All','work',[]),('Film','theatrical',['/theatrical']),('Series','episodic',['/episodic']),('Comedy Specials','comedy-specials',['/comedy-specials']),('Documentaries','documentaries',['/documentaries']),('ADR &amp; Loop Group','adr-loop-group',['/adr-loop-group','/adr'])]
 def nav(cur):
@@ -71,9 +71,12 @@ def nav(cur):
         if isinstance(t,list):
             on=' class="on"' if cur in [x[1] for x in t] else ''
             o+=f'<div class="dd"><button type="button"{on} aria-haspopup="true" aria-expanded="false">{n}</button><div class="menu">'+''.join(f'<a href="{h}"{" aria-current=page" if h==cur else ""}>{x}</a>' for x,h in t)+'</div></div>'
-        else: o+=f'<a href="{t}"{" class=on aria-current=page" if t==cur else " class=on" if t=="work" and cur in [c[1] for c in CATS] else ""}>{n}</a>'
+        else: o+=f'<a href="{t}"{" class=on aria-current=page" if t==(cur or "./") else " class=on" if t=="work" and cur in [c[1] for c in CATS] else ""}>{n}</a>'
     return o
-CSS=open(R+'/tools/style.css').read()
+# the logo's shape, built into the styles so the shimmer only lights up the logo itself
+import base64,io
+_b=io.BytesIO(); _m=Image.new('RGBA',logo.size,(255,255,255,0)); _m.putalpha(al); _m.save(_b,'WEBP',quality=60,alpha_quality=70,method=6)
+CSS=open(R+'/tools/style.css').read().replace('LOGO-SHAPE','data:image/webp;base64,'+base64.b64encode(_b.getvalue()).decode())
 JS=open(R+'/tools/site.js').read()
 ORG={"@context":"https://schema.org","@type":"LocalBusiness","@id":SITE+"/#parabolic","name":"Parabolic NY","description":"Audio post production for film and television in New York: ADR, loop group and voiceover recording, Dolby Atmos mixing, and editorial suite rental.","url":SITE+"/","logo":SITE+"/img/parabolic-logo.png","image":SITE+"/img/share.jpg","email":EMAIL,"telephone":"+1-646-998-8142","address":{"@type":"PostalAddress","streetAddress":"18 West 21st Street, 5th Floor","addressLocality":"New York","addressRegion":"NY","postalCode":"10010","addressCountry":"US"},"sameAs":["https://www.linkedin.com/company/parabolicny/"]}
 pages=[]
@@ -161,9 +164,22 @@ T=[('Lewis Goldstein','Owner, Supervising Sound Editor, Re-Recording Mixer','lew
 # team groups, by the first part of each person's email
 GROUPS=[('lead','Leadership',['lew','cate','james','jolanta']),('sound','Sound Team',['wen','vinny','al','rebeca','alex','bennett','julia','zac','megan']),('studio','Studio &amp; Client Services',['jackie','maja','abby','nmendoza'])]
 WHO={x[2]:x for x in T}; assert sorted(WHO)==sorted(m for g in GROUPS for m in g[2]),'everyone in T needs to be in one group'
+# a drawing that turns into a photo: images-original/face-NAME-drawing.png and face-NAME-photo.png, lined up by tools/faces/NAME.json
+def face(m,n):
+    import base64,io
+    raw=open(R+f'/tools/faces/{m}.json').read(); j=json.loads(raw); (x,y,r),k=j['circle'],j['reach']; o=[]
+    for w in ('drawing','photo'):
+        im=Image.open(O+f'face-{m}-{w}.png').convert('RGB'); x0,y0,z=round(x-k*r),round(y-k*r),round(2*k*r); q=Image.new('RGB',(z,z))
+        L,U,W,H=max(0,-x0),max(0,-y0),min(im.width,x0+z),min(im.height,y0+z); c=im.crop((max(0,x0),max(0,y0),W,H)); q.paste(c,(L,U))   # beyond the picture, stretch its edge
+        if U: q.paste(q.crop((0,U,z,U+1)).resize((z,U)),(0,0))
+        if L: q.paste(q.crop((L,0,L+1,z)).resize((L,z)),(0,0))
+        e1=L+c.width
+        if e1<z: q.paste(q.crop((e1-1,0,e1,z)).resize((z-e1,z)),(e1,0))
+        b=io.BytesIO(); q.resize((400,400),Image.LANCZOS).save(b,'WEBP',quality=84,method=6); o.append('data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode())
+    return f'<button type="button" class="face" aria-pressed="false" aria-label="{n}: switch between drawing and photo"><img class="fa" src="{o[0]}" alt=""><img class="fb" src="{o[1]}" alt=""><canvas width="330" height="330"></canvas></button><script type="application/json">{raw}</script>'
 def person(m):
     n,r,_,i,p=WHO[m]
-    return '<div class="p">'+(pic(p,"team-"+m+".webp",n+"’s dog",500) if p else '')+f'<h3>{n}</h3><p>{r.replace(" - "," · ").replace(", "," · ")}</p><p class="l"><a href="mailto:{m}@parabolicny.com" aria-label="Email {n}">Email</a>'+(f'<a href="https://www.imdb.com/name/{i}/" aria-label="{n} on IMDb">IMDb</a>' if i else '')+'</p></div>'
+    return '<div class="p">'+(face(m,n) if os.path.exists(R+f'/tools/faces/{m}.json') else pic(p,"team-"+m+".webp",n+"’s dog",500,cls='pp') if p else f'<span class="pp" aria-hidden="true">{n[0]}{n.split()[-1][0]}</span>')+f'<h3>{n}</h3><p>{r.replace(" - "," · ").replace(", "," · ")}</p><p class="l"><a href="mailto:{m}@parabolicny.com" aria-label="Email {n}">Email</a>'+(f'<a href="https://www.imdb.com/name/{i}/" aria-label="{n} on IMDb">IMDb</a>' if i else '')+'</p></div>'
 page('team','Our Team: Sound Editors & Re-Recording Mixers | Parabolic NY','Meet the Parabolic team in New York: supervising sound editors, re-recording mixers, ADR supervisors, sound designers and Foley.',
  '<h1 class="c">Team</h1><div class="tabs" role="group" aria-label="Show"><button type="button" data-g="all" aria-pressed="true">Everyone</button>'+''.join(f'<button type="button" data-g="{k}" aria-pressed="false">{n}</button>' for k,n,_ in GROUPS)+'</div><div class="people">'
  +''.join(f'<section data-g="{k}"><h2>{n}</h2><div class="ps">{"".join(map(person,l))}</div></section>' for k,n,l in GROUPS)+'</div>'+intro('Parabolic’s New York team covers supervising, dialogue, ADR, sound effects, sound design, Foley and re-recording mixing for film and television.'))
@@ -174,10 +190,11 @@ page('editorial-suite-rental','Editing Suite Rental in the Flatiron District, NY
 <div class="suites">'''+''.join(f'<figure>{suite(f,n)}<figcaption>{n}</figcaption></figure>' for f,n in S)+f'''</div>
 <section class="plan"><h2 class="c">Floor Plan</h2>{pic("245th+layout.png","floor-plan.webp","Floor plan of the editorial suites",1000)}</section>''')
 
-def loc(n,a,b,q): return f'<div class="loc"><div><h2>{n}</h2><p>{a}<br>{b}</p><p><a href="https://www.google.com/maps/search/?api=1&amp;query={q}">Directions</a></p></div><iframe title="Map of {a}" src="https://www.google.com/maps?q={q}&amp;z=14&amp;output=embed" loading="lazy"></iframe></div>'
+def place(n,im,t,a,q): return f'<article class="place"><div class="pic">{im}<h2>{n}</h2></div><div class="in"><p class="what">{t}</p><p>{a}<br>New York, NY 10010</p><p><a class="go" href="https://www.google.com/maps/search/?api=1&amp;query={q}">Get directions</a></p><details><summary>Show map</summary><iframe title="Map of {a}" src="https://www.google.com/maps?q={q}&amp;z=14&amp;output=embed" loading="lazy"></iframe></details></div></article>'
+NEEDS=['Mix stage','ADR or loop group','Editing suite','Something else']
 page('contact','Contact & Booking | Parabolic NY, Flatiron District','Book a mix, ADR session or edit suite at Parabolic. 18 West 21st Street, 5th Floor, New York, NY 10010. Call +1 646 998 8142 or email info@parabolicny.com.',
- f'''<h1 class="c">Contact</h1>{intro('Get in touch to book a mix stage, an ADR or loop group session, or an editing suite. Both of our New York locations are in the Flatiron District.')}<section class="room top"><div><p class="big"><a href="mailto:{EMAIL}">{EMAIL}</a><br><a href="tel:+16469988142">+1 646 998 8142</a></p>{loc("Sound","18 West 21st Street, 5th Floor","New York, NY 10010","18+West+21st+Street,+New+York,+NY+10010")}{loc("Editorial","49 West 24th Street, 7th Floor","New York, NY 10010","49+West+24th+Street,+New+York,+NY+10010")}</div>
-<form id="cf" data-to="{EMAIL}"><div class="two"><label>First Name <i>(required)</i><input name="first" autocomplete="given-name" required></label><label>Last Name <i>(required)</i><input name="last" autocomplete="family-name" required></label></div><label>Message <i>(required)</i><textarea name="msg" rows="4" required></textarea></label><button class="btn">Write email</button><p class="note">Opens your email app with your message ready to send.</p></form></section>''')
+ f'''<div class="chero">{A(eager=True)}<canvas id="wv" aria-hidden="true"></canvas><div class="ct"><h1>Contact</h1><p>Get in touch to book a mix stage, an ADR or loop group session, or an editing suite. Both of our New York locations are in the Flatiron District.</p><p class="ways"><a href="mailto:{EMAIL}">{EMAIL}</a><a href="tel:+16469988142">+1 646 998 8142</a></p></div></div>
+<div class="cgrid"><form id="cf" data-to="{EMAIL}"><h2>Tell us about your project</h2><fieldset><legend>What do you need?</legend>{"".join(f'<label class="pill"><input type="radio" name="need" value="{v}"><span>{v}</span></label>' for v in NEEDS)}</fieldset><div class="two"><label>First Name <i>(required)</i><input name="first" autocomplete="given-name" required></label><label>Last Name <i>(required)</i><input name="last" autocomplete="family-name" required></label></div><label>Message <i>(required)</i><textarea name="msg" rows="4" required></textarea></label><button class="btn">Write email</button><p class="note">Opens your email app with your message ready to send.</p></form><div class="places">{place('Sound',B(),'Mix stages, ADR and loop group','18 West 21st Street, 5th Floor','18+West+21st+Street,+New+York,+NY+10010')}{place('Editorial',suite('LOBBY.jpg','Lobby'),'Editing suites','49 West 24th Street, 7th Floor','49+West+24th+Street,+New+York,+NY+10010')}</div></div>''')
 page('404','Page not found | Parabolic NY','This page could not be found.',f'<h1 class="c">Page not found</h1><p class="c">{btn("Go to the homepage",SITE+"/")}</p>'); pages.remove('404')
 f=D+'404.html'; s=open(f).read().replace('<title>','<meta name="robots" content="noindex"><title>'); s=re.sub(r'<link rel="canonical"[^>]*>','',s); open(f,'w').write(s)
 for old,new in {'projects':'work','stage-a-mix':'mixing#stage-a','stage-c-mix':'mixing#stage-c','studio':'mixing','suite-rental':'editorial-suite-rental','home':''}.items():
