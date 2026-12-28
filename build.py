@@ -167,8 +167,9 @@ WHO={x[2]:x for x in T}; assert sorted(WHO)==sorted(m for g in GROUPS for m in g
 # a drawing that turns into a photo: images-original/face-NAME-drawing.png and face-NAME-photo.png, lined up by tools/faces/NAME.json
 def face(m,n):
     import base64,io
-    raw=open(R+f'/tools/faces/{m}.json').read(); j=json.loads(raw); (x,y,r),k=j['circle'],j['reach']; o=[]
+    raw=open(R+f'/tools/faces/{m}.json').read(); j=json.loads(raw); k=j['reach']; o=[]   # 'photo' is the photo's own circle, when its size differs from the drawing's
     for w in ('drawing','photo'):
+        x,y,r=j.get('photo',j['circle']) if w=='photo' else j['circle']
         im=Image.open(O+f'face-{m}-{w}.png').convert('RGB'); x0,y0,z=round(x-k*r),round(y-k*r),round(2*k*r); q=Image.new('RGB',(z,z))
         L,U,W,H=max(0,-x0),max(0,-y0),min(im.width,x0+z),min(im.height,y0+z); c=im.crop((max(0,x0),max(0,y0),W,H)); q.paste(c,(L,U))   # beyond the picture, stretch its edge
         if U: q.paste(q.crop((0,U,z,U+1)).resize((z,U)),(0,0))
