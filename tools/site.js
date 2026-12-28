@@ -4,6 +4,10 @@ var dd=[].slice.call(d.querySelectorAll('.dd'));function shut(x){dd.forEach(func
 dd.forEach(function(x){x.firstChild.onclick=function(){shut(x);this.setAttribute('aria-expanded',x.classList.toggle('open'))}});
 d.addEventListener('click',function(e){if(!e.target.closest('.dd'))shut()});d.addEventListener('keydown',function(e){if(e.key==='Escape')shut()});
 var f=d.getElementById('cf');if(f)f.onsubmit=function(e){e.preventDefault();var n=f.first.value+' '+f.last.value;location.href='mailto:'+f.dataset.to+'?subject='+encodeURIComponent('Website inquiry from '+n)+'&body='+encodeURIComponent(f.msg.value+'\n\n'+n)}})();
+/* Work pages: a few rows of posters, then Show more.  Team page: show one group */
+(function(){var d=document,q=function(s){return[].slice.call(d.querySelectorAll(s))},m=d.getElementById('more'),F=q('.work figure'),s=innerWidth<=560?18:20,n=s;
+function show(){F.forEach(function(f,i){f.hidden=i>=n});m.hidden=F.length<=n}if(m){m.onclick=function(){n+=s;show()};show()}
+var B=q('.tabs [data-g]');B.forEach(function(b){b.onclick=function(){B.forEach(function(x){x.setAttribute('aria-pressed',x===b)});q('.people section').forEach(function(x){x.hidden=b.dataset.g!=='all'&&x.dataset.g!==b.dataset.g})}})})();
 /* main page: posters slowly turn as they drift across the opening area; when one has left the screen, another job drifts in, about half the time a newer one */
 (function(){var o=document.querySelector('.opening');if(!o||!window.requestAnimationFrame||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 var R=Math.random,F=[].slice.call(o.children),W,H,w,h,run=true,seen=true,last=0,b=document.createElement('button');

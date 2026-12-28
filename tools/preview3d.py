@@ -3,10 +3,10 @@
 import os,re,shutil,sys
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));D=R+'/docs/';P=sys.argv[1]
 shutil.rmtree(P,ignore_errors=True);os.makedirs(P);shutil.copytree(D+'fonts',P+'/fonts')
-order=['index','episodic','theatrical','comedy-specials','documentaries','adr-loop-group','stage-a-mix','stage-c-mix','adr','studio','team','editorial-suite-rental','contact']
+order=['index','work','episodic','theatrical','comedy-specials','documentaries','adr-loop-group','mixing','adr','team','editorial-suite-rental','contact']
 css=open(R+'/tools/style.css').read()+open(R+'/tools/style-3d.css').read()
 def links(h):
-    h=h.replace('href="./"','href="#home"').replace('href="adr#remote"','href="#adr"')
+    h=h.replace('href="./"','href="#home"').replace('href="adr#remote"','href="#adr"').replace('href="mixing#stage-a"','href="#mixing"').replace('href="mixing#stage-c"','href="#mixing"')
     return re.sub(r'href="([a-z-]+)"',lambda m:f'href="#{m[1]}"' if m[1] in order else m[0],h)
 src={p:open(D+p+'.html').read() for p in order}
 hdr=re.sub(r' (class=on aria-current=page|aria-current=page|class="on")','',re.search('<header>.*?</header>',src['index'],re.S)[0]);ftr=re.search('<footer>.*?</footer>',src['index'],re.S)[0]
